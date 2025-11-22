@@ -337,6 +337,7 @@ For issues, questions, or contributions:
 2. Review log files for detailed error information
 3. Ensure all dependencies are properly installed
 4. Verify Git repository structure and permissions
+5. Feel free to open an issue in the tracker.
 
 ---
 
