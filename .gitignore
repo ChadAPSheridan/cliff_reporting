@@ -1,0 +1,26 @@
+vendor/
+.env
+logs/
+*.log
+
+# Ignore IDE specific files
+.idea/
+*.sublime-workspace
+*.sublime-project
+*.vscode/
+node_modules
+dist
+dist-ssr
+*.local
+
+# Build directories
+build
+dist
+out-tsc
+
+# Result files
+**/results/*
+**/reports/*
+projectName/config.conf
+projectName/results/
+

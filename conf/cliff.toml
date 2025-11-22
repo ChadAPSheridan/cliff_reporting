@@ -1,0 +1,235 @@
+# git-cliff ~ default configuration file
+# https://git-cliff.org/docs/configuration
+#
+# Lines starting with "#" are comments.
+# Configuration options are organized into tables and keys.
+# See documentation for more information on available options.
+
+[changelog]
+# template for the changelog header
+header = """
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <style>
+    /* General body and page styling */
+    body {
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        margin: 40px;
+    }
+
+    /* Header styles */
+    h1, h2, h3 {
+        font-weight: bold;
+    }
+
+    h1 {
+        font-size: 2.5em;
+        color: #0044cc;
+        border-bottom: 2px solid #0044cc;
+        padding-bottom: 10px;
+        margin-top: 40px;
+    }
+
+    h2 {
+        font-size: 1.5em;
+        color: #0066ff;
+        margin-top: 30px;
+    }
+
+    h3 {
+        font-size: 1.2em;
+        color: #333;
+        margin-top: 20px;
+    }
+
+    /* List styles */
+    ul {
+        list-style-type: disc;
+        margin-left: 20px;
+        padding-left: 0;
+    }
+
+    li {
+        margin-bottom: 5px;
+    }
+
+    /* Horizontal rule style */
+    hr {
+        border: 0;
+        height: 2px;
+        background: #ccc;
+        margin: 10px 0;
+        width: 80%;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* Code block styles */
+    pre {
+        background-color: #eaeaf5;
+        border: 1px solid #999;
+        border-left: 3px solid #0066ff;
+        padding: 15px;
+        overflow-x: auto;
+        font-family: "Courier New", Courier, monospace;
+        font-size: 0.7em;
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+
+    code {
+        font-size: small;
+        font-family: "Courier New", Courier, monospace;
+    }
+
+    .sourcecode {
+        font-size: small;
+        font-family: "Courier New", Courier, monospace;
+        display: block;
+        background-color: #f5f5f5;
+        padding: 10px;
+        border: 1px solid #ddd;
+    }
+
+    .blame {
+        font-weight: bold;
+        line-height: normal;
+    }
+    .diff-lines {
+        font-family: "Courier New", Courier, monospace;
+        font-size: 0.8em;
+        font-weight:bold;
+        color: #333;
+    }
+    .titleCard {
+        display: flex;
+        flex-direction: column;
+        width: 60%;
+        align-items: center;
+        background-color: #45BDEE;
+        border: 1px solid;
+        border-radius: 12px;
+        padding: 10px;
+        margin-bottom: 20px;
+
+    }
+    .titleCard h1 {
+        color: white;
+        margin: 5px;
+        border: none;
+        padding: 0;
+        font-variant: small-caps;
+    }
+    .dateRange {
+        display: flex;
+        font-weight: 900;
+    }
+    .selectedBranch {
+        font-weight: 900;
+        font-size: 0.7rem;
+        font-variant: small-caps;
+        color: white;
+        margin: 5px;
+        padding: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="titleCard">
+    <h1>PROJECT_NAME_PLACEHOLDER Changelog</h1>
+    <div class="dateRange">DATE_RANGE_PLACEHOLDER</div>
+    <div class="selectedBranch">Branch: BRANCH_PLACEHOLDER</div>
+  </div>
+<h2>Change Summary</h2>
+All notable changes to this project will be documented in this file.\n
+<div class="cliff-report">
+"""
+# template for the changelog body
+# https://keats.github.io/tera/docs/#introduction
+body = """
+{% if version %}\
+    ## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
+{% endif %}\
+{% for group, commits in commits | group_by(attribute="group") %}
+    <h3> {{ group | striptags | trim | upper_first }} </h3>
+    <ul>
+    {% for commit in commits | unique(attribute="message") %}
+        <li> {% if commit.scope %}*({{ commit.scope }})* {% endif %}\
+            {% if commit.breaking %}[**breaking**] {% endif %}\
+            {{ commit.message | upper_first }}\
+            </li>
+    {% endfor %}
+    </ul>
+{% endfor %}\n
+"""
+# template for the changelog footer
+footer = """
+</div>
+"""
+# remove the leading and trailing s
+trim = true
+# postprocessors
+postprocessors = [
+    # { pattern = '<REPO>', replace = "https://github.com/orhun/git-cliff" }, # replace repository URL
+]
+# render body even when there are no releases to process
+# render_always = true
+# output file path
+# output = "test.md"
+
+[git]
+# parse the commits based on https://www.conventionalcommits.org
+conventional_commits = false
+# filter out the commits that are not conventional
+filter_unconventional = false
+# process each line of a commit as an individual commit
+split_commits = false
+# regex for preprocessing the commit messages
+commit_preprocessors = [
+    # Replace issue numbers
+    #{ pattern = '\((\w+\s)?#([0-9]+)\)', replace = "([#${2}](<REPO>/issues/${2}))"},
+    # Check spelling of the commit with https://github.com/crate-ci/typos
+    # If the spelling is incorrect, it will be automatically fixed.
+    #{ pattern = '.*', replace_command = 'typos --write-changes -' },
+]
+# regex for parsing and grouping commits
+commit_parsers = [
+    { message = "^feat", group = "<!-- 0 -->🚀 Features" },
+    { message = "^added", group = "<!-- 0 -->🚀 Features" },
+    { message = "^new", group = "<!-- 0 -->🚀 Features" },
+    { message = "^create", group = "<!-- 0 -->🚀 Features" },
+    { message = "^update", group = "<!-- 10 -->🔄 Updates" },
+    { message = "^change", group = "<!-- 10 -->🔄 Updates" },
+    { message = "^upgrade", group = "<!-- 10 -->🔄 Updates" },
+    { message = "^delete", group = "<!-- 11 -->🗑️ Removals" },
+    { message = "^remove", group = "<!-- 11 -->🗑️ Removals" },
+    { message = "^fix", group = "<!-- 1 -->🐛 Bug Fixes" },
+    { message = "^bug", group = "<!-- 1 -->🐛 Bug Fixes" },
+    { message = "^patch", group = "<!-- 1 -->🐛 Bug Fixes" },
+    { message = "^hotfix", group = "<!-- 1 -->🐛 Bug Fixes" },
+    { message = "^docs", group = "<!-- 3 -->📚 Documentation" },
+    { message = "^doc", group = "<!-- 3 -->📚 Documentation" },
+    { message = "^perf", group = "<!-- 4 -->⚡ Performance" },
+    { message = "^refactor", group = "<!-- 2 -->🚜 Refactor" },
+    { message = "^style", group = "<!-- 5 -->🎨 Styling" },
+    { message = "^test", group = "<!-- 6 -->🧪 Testing" },
+    { message = "^chore\\(release\\): prepare for", skip = true },
+    { message = "^chore\\(deps.*\\)", skip = true },
+    { message = "^chore\\(pr\\)", skip = true },
+    { message = "^chore\\(pull\\)", skip = true },
+    { message = "^chore|^ci", group = "<!-- 7 -->⚙️ Miscellaneous Tasks" },
+    { body = ".*security", group = "<!-- 8 -->🛡️ Security" },
+    { message = "^revert", group = "<!-- 9 -->◀️ Revert" },
+    { message = ".*", group = "<!-- 99 -->📝 Other" },
+]
+# filter out the commits that are not matched by commit parsers
+filter_commits = false
+# sort the tags topologically
+topo_order = false
+# sort the commits inside sections by oldest/newest order
+sort_commits = "oldest"
